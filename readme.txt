@@ -2,7 +2,7 @@
 
 Plugin name: Mapp Intelligence
 Description: Adds the Mapp Intelligence tracking code to your WordPress blog or WooCommerce shop and creates the necessary data layer for your customer insights dashboards.
-Version: 1.0
+Version: 1.0.1
 Tags: analytics, tracking, marketing
 Author: Mapp Digital US, LLC
 Author URI: https://mapp.com/mapp-cloud/mapp-intelligence/
@@ -41,7 +41,7 @@ Mapp Intelligence allows customers to gain in-depth customer insights and adjust
 * Recommendation engine: Personalise your content for each individual user.
 * Dashboards and reports: Use our easy-to-understand dashboards for an in-depth analysis.
 
-Find out more on our [Mapp Intelligence website]("https://mapp.com/mapp-cloud/mapp-intelligence/")
+Find out more on our [Mapp Intelligence website](https://mapp.com/mapp-cloud/mapp-intelligence/)
 
 == Installation ==
 
@@ -50,7 +50,7 @@ Find out more on our [Mapp Intelligence website]("https://mapp.com/mapp-cloud/ma
 3. Optionally, exclude keys from the data layer.
 4. Optionally, exclude users logged into the WordPress admin panel from being tracked via the pixel.
 5. Save the plugin in WordPress
-6. Follow the instructions to set up tracking in Mapp Intelligence here: [WordPress Plugin]("https://docs.mapp.com/display/WP").
+6. Follow the instructions to set up tracking in Mapp Intelligence here: [WordPress Plugin](https://docs.mapp.com/display/WP).
 
 == Screenshots ==
 
@@ -58,5 +58,9 @@ Find out more on our [Mapp Intelligence website]("https://mapp.com/mapp-cloud/ma
 
 == Changelog ==
 
+= 1.0.1 =
+* fix links in readme.txt
+
 = 1.0 =
 * Initial Revision
+

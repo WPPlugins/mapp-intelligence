@@ -3,7 +3,7 @@
  * Plugin Name:       Mapp Intelligence
  * Plugin URI:        https://docs.mapp.com/display/WP
  * Description:       Adds the Mapp Intelligence tracking code to your WordPress blog or WooCommerce shop and creates the necessary data layer for your customer insights dashboards.
- * Version:           1.0
+ * Version:           1.0.1
  * Author:            Mapp Digital US, LLC
  * Author URI:        https://mapp.com/mapp-cloud/mapp-intelligence/
  * License:           GPL v2 or later
