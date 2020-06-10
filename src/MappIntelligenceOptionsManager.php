@@ -248,8 +248,8 @@ class MappIntelligenceOptionsManager extends MappIntelligenceDatalayer {
                     <table class="plugin-options-table"><tbody>
                         <div id="frontend"></div>
                         <?php
-                        wp_enqueue_script('mapp-config-spa', plugins_url('/frontend/public/build/bundle.js', __FILE__), array(), time(), true);
-                        wp_enqueue_style('mapp-config-spa', plugins_url('/frontend/public/build/bundle.css', __FILE__));
+                        wp_enqueue_script('mapp-config-spa', plugins_url('/../frontend/public/build/bundle.js', __FILE__), array(), time(), true);
+                        wp_enqueue_style('mapp-config-spa', plugins_url('/../frontend/public/build/bundle.css', __FILE__));
                         if ($optionMetaData != null) {
                             foreach ($optionMetaData as $aOptionKey => $aOptionMeta) {
                                 ?>

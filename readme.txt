@@ -2,14 +2,14 @@
 
 Plugin name: Mapp Intelligence
 Description: Adds the Mapp Intelligence tracking code to your WordPress blog or WooCommerce shop and creates the necessary data layer for your customer insights dashboards.
-Version: 1.0.2
+Version: 1.1.0
 Tags: analytics, tracking, marketing
 Author: Mapp Digital US, LLC
 Author URI: https://mapp.com/mapp-cloud/mapp-intelligence/
 Contributors: mappdigital
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Tested up to: 5.2
+Tested up to: 5.4
 WC requires at least: 3.0
 WC tested up to: 4.0.1
 
@@ -54,9 +54,14 @@ Find out more on our [Mapp Intelligence website](https://mapp.com/mapp-cloud/map
 
 == Screenshots ==
 
-1. Mapp Intelligence settings 
+1. Mapp Intelligence settings
 
 == Changelog ==
+
+= 1.1.0 =
+* add GTM support
+* Woocommerce: add taxonomies entry to products in datalayer
+* Woocommerce: fix quantity error when adding product on archive page
 
 = 1.0.2 =
 * fix setting page bundle

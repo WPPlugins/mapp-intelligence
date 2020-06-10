@@ -19,7 +19,7 @@ class MappIntelligence extends MappIntelligenceLifeCycle
 
     protected function initOptions()
     {
-		$this->addOption('mappConfig', '{\"General\":{\"v\":5,\"tiId\":\"111111111111111\",\"tiDomain\":\"responder.wt-safetag.com\",\"filterKeys\":\"customFields\"}}');
+		$this->addOption('mappConfig', '{"General":{"v":5}}');
     }
 
     public function getPluginDisplayName()
@@ -35,7 +35,7 @@ class MappIntelligence extends MappIntelligenceLifeCycle
     // Get the configuration from database
     private function getConfiguration()
     {
-        $mappConfig = $this->getOption('mappConfig', "{}");
+        $mappConfig = $this->getOption('mappConfig', '{"General":{"v":5}}');
         return json_decode(stripslashes($mappConfig), true);
     }
     private $config = array();
@@ -83,10 +83,18 @@ class MappIntelligence extends MappIntelligenceLifeCycle
         add_action('woocommerce_before_single_product', array(&$this, 'woo_single_product'));
         add_action('woocommerce_thankyou', array(&$this, 'woo_after_order_actions'));
         add_action('wp_footer', array(&$this, 'wp_footer_actions'));
+//        if(isset($this->config["General"]) && $this->config['General']['v'] === 6 ) {
+//			add_action('wp_enqueue_scripts', array(&$this, 'smartpixel_enqueue'));
+//		}
     }
 
     public function wp_head_actions()
     {
+    	if($this->config['General']['v'] === 6 && isset($this->config['General']['gtmId'])) {
+            $this->smartpixel_loader();
+    		$this->gtm_loader($this->config['General']['gtmId']);
+		}
+    	$this->get_404_info();
         $this->get_page_info();
         $this->get_search_info();
         $this->get_user_info();
@@ -96,6 +104,7 @@ class MappIntelligence extends MappIntelligenceLifeCycle
     {
         $this->get_product_info();
         $this->get_product_status('view');
+        $this->create_is_collection_info();
     }
 
     public function woo_after_order_actions()
@@ -105,14 +114,26 @@ class MappIntelligence extends MappIntelligenceLifeCycle
 
     public function wp_footer_actions()
     {
-        $this->create_ti_datalayer($this->config);
-        $this->mappify_order_items();
-        if ($this->config['General']['v'] === 5 && $this->shall_user_be_tracked()) {
-            $this->ti_loader();
-            $this->track_add_product_single();
-            $this->track_add_product_archive();
-            $this->product_variant_events();
-        }
+        if($this->shall_user_be_tracked()) {
+        	if(defined('WC_VERSION')) {
+				$this->add_product_categories_based_on_taxonomies();
+			}
+			if ($this->config['General']['v'] === 5) {
+				$this->create_datalayer($this->config);
+				$this->mappify_order_items();
+				$this->ti_loader();
+				$this->track_add_product_single(true);
+				$this->track_add_product_archive(true);
+				$this->product_variant_events(true);
+			}
+			elseif ($this->config['General']['v'] === 6) {
+				$this->smartpixel_push();
+				$this->track_add_product_single(false);
+				$this->track_add_product_archive(false);
+				$this->product_variant_events(false);
+			}
+		}
+
     }
 
     public function woo_item_loop_actions()
@@ -120,11 +141,10 @@ class MappIntelligence extends MappIntelligenceLifeCycle
         $this->get_product_info(true);
     }
 
-
     private function ti_loader()
     {
         $tiId =  $this->config['General']['tiId'];
-        $tiDomain = $this->config['General']['tiDomain'] ? $this->config['General']['tiDomain'] : '' ;
+        $tiDomain = isset($this->config['General']['tiDomain']) ? $this->config['General']['tiDomain'] : 'responder.wt-safetag.com' ;
         echo '<script>',"\n";
         echo "window._tiConfig = window._tiConfig || {","\n";
         echo "tiDomain: '" . $tiDomain . "',","\n";
@@ -135,4 +155,54 @@ class MappIntelligence extends MappIntelligenceLifeCycle
         echo 'new Date,c=b.getTime()+1E3*parseInt(a.wt_r);b.setTime(c);d.cookie="wt_r=1;path=/;expires="+b.toUTCString()}};c.onerror=function(){"undefined"!==typeof a.wt_mcp_hide&&"function"===typeof a.wt_mcp_hide.show&&(a.wt_mcp_hide.show(),a.wt_mcp_hide.show=function(){})};c.src="//"+g(f);e.parentNode.insertBefore(c,e)}})(window,document,"script",_tiConfig);';
         echo '</script>',"\n";
     }
+
+    private function gtm_loader($id)
+	{
+		?>
+		<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+					new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+				j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+				'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+			})(window,document,'script','dataLayer','<?php echo $id?>');</script>
+		<?php
+	}
+
+	public function smartpixel_loader()
+	{
+        ?>
+        <script>
+            window.loaderConfig_ = window.loaderConfig_ || {
+                domain: '',
+                path: '<?php echo plugin_dir_url(__FILE__) . '../js/' ?>',
+                file: 'smart-pixel.min.js'
+            };
+
+            (function(f,c,a,b){function d(){}var e=c.getElementsByTagName(a)[0];a=c.createElement(a);a.async=!0;a.onload=d;a.onerror=d;if(-1!==c.cookie.indexOf("wtstp_debug=1")||-1!==f.location.hash.indexOf("wtstp_debug"))b.file=b.file.replace(/\.min\./,".debug.");a.src=(""!==b.domain?"//"+b.domain:"")+b.path+b.file;e.parentNode.insertBefore(a,e)})(window,document,"script",window.loaderConfig_||{});
+        </script>
+        <?php
+	}
+
+	public function smartpixel_push()
+	{
+		$this->create_gtm_product_array();
+		?>
+		<script type="text/javascript">
+			var wtSmartSearch = setInterval(function(){
+				if(window.wtSmart) {
+					clearInterval(wtSmartSearch);
+					window.dataLayer = window.dataLayer || [];
+					(function(){
+						var _tmp = {event: 'mapp.load'};
+						_tmp.mapp = <?php echo json_encode($this->create_datalayer($this->config));?>;
+						_tmp.mapp.pageName = location.host + location.pathname;
+						if(_tmp.mapp.shoppingCartStatus === 'conf') {
+							_tmp.mapp.shoppingCartStatus = 'confirmation';
+						}
+						window.dataLayer.push(_tmp);
+					})();
+				}
+			}, 500);
+		</script>
+		<?php
+	}
 }
