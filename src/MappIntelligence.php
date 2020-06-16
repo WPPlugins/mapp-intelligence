@@ -90,9 +90,11 @@ class MappIntelligence extends MappIntelligenceLifeCycle
 
     public function wp_head_actions()
     {
-    	if($this->config['General']['v'] === 6 && isset($this->config['General']['gtmId'])) {
+    	if($this->config['General']['v'] === 6) {
             $this->smartpixel_loader();
-    		$this->gtm_loader($this->config['General']['gtmId']);
+            if(isset($this->config['General']['gtmId'])) {
+				$this->gtm_loader($this->config['General']['gtmId']);
+			}
 		}
     	$this->get_404_info();
         $this->get_page_info();
